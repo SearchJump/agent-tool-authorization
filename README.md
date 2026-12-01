@@ -1,2 +1,13 @@
-# agent-tool-authorization
-A Python reference policy for tenant-scoped AI tool calls. Includes six executable authorization tests and an AWS AgentCore identity mapping.
+# Authorizing a tool call after authentication
+
+**What this project demonstrates.** A valid token lets a request reach a gateway. A downstream component still has to decide whether the caller may perform a particular action on a particular tenant's resource. The included Python example makes that decision for a single read-only tool.
+
+| Component | Responsibility |
+| --- | --- |
+| Inbound authorizer | Verify the token signature using trusted keys, restrict the issuer and audience, and validate the relevant time claims. Map the authenticated tenant and grants into trusted context. |
+| Gateway and execution role | Limit available targets and the cloud actions used to invoke them. Keep deployment and runtime permissions separate. |
+| Resource service | Obtain the resource's tenant from its own data store. Only the server supplies this field to the policy. Apply the decision before retrieving private data or executing the tool. |
+
+**Run the policy contract.** From this directory, run `python -m unittest -v`. No packages, credentials or network access are required. The fixtures cover same-tenant access, a cross-tenant request, missing scope, unknown action, missing identity and absent ownership. The example starts after authentication. A production integration must bind the lookup and the operation to the same tenant and resource.
+
+**AWS mapping** · [Inbound JWT authorizer](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/inbound-jwt-authorizer.html) · [Gateway target credentials](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-building-adding-targets-authorization.html)
